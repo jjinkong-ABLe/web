@@ -320,14 +320,18 @@ export default function App() {
 
             {/* Right on Desktop / Top on Mobile: Profile Photo & Monospace Affiliation Address */}
             <aside className="order-1 md:order-2 md:col-span-4 w-full max-w-[260px] md:max-w-none space-y-3">
-              <div className="aspect-[4/5] w-full rounded-sm border border-[#E5E7EB] dark:border-[#2E2E30] bg-white dark:bg-[#242426] overflow-hidden flex flex-col items-center justify-center text-center p-4">
+              <div
+                className={`aspect-[4/5] w-full rounded-sm border border-[#E5E7EB] dark:border-[#2E2E30] bg-white dark:bg-[#242426] overflow-hidden flex flex-col items-center justify-center text-center ${
+                  showProfileImage ? '' : 'p-4'
+                }`}
+              >
                 {showProfileImage ? (
                   <img
                     src={profileData.profileImageUrl}
                     alt={`${profileData.nameEn} 프로필 사진`}
                     referrerPolicy="no-referrer"
                     onError={() => setImageLoadError(true)}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-top"
                   />
                 ) : (
                   <div className="flex flex-col items-center justify-center gap-2.5 text-[#6B7280] dark:text-[#9CA3AF]">

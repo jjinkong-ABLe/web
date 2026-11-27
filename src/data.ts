@@ -134,7 +134,7 @@ export const profileData: ProfileData = {
     '유전체 데이터와 생물정보학을 활용하여 식물과 병원체의 상호작용을 이해하고, 지속 가능한 농업을 위한 연구를 수행합니다.',
   // 프로필 사진 경로: public 폴더에 사진을 넣은 뒤 '/profile.jpg' 처럼 경로를 입력하면
   // 임시 플레이스홀더 대신 실제 사진이 표시됩니다. (비워두면 깔끔한 기본 플레이스홀더 표시)
-  profileImageUrl: '',
+  profileImageUrl: '/assets/aistudio/_d_9ad532fd.jpg',
   researchFields: [
     { ko: '생물정보학', en: 'Bioinformatics' },
     { ko: '유전체학', en: 'Genomics' },
