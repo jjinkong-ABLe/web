@@ -121,7 +121,7 @@ export interface ContactData {
  * ---------------------------------------------------------------------------- */
 export const profileData: ProfileData = {
   nameEn: 'Jinyong Kim',
-  nameKo: '[이름 입력]', // 추후 본인의 한글 성함으로 교체하세요. 예: '김진용'
+  nameKo: '김진용',
   roleLabel: 'Undergraduate Researcher',
   departmentKo: '국립순천대학교 농생명과학과',
   departmentEn: 'Department of Agricultural Life Sciences, Sunchon National University',
@@ -169,7 +169,7 @@ export const profileData: ProfileData = {
     },
   ],
   longTermGoal:
-    '[임시 문구] 학부 과정을 통해 다진 생물정보학 및 식물병리학 기초 역량을 바탕으로 대학원에 진학하여, 식물병원체 유전체 해독과 데이터 기반 병해 관리 체계 구축에 기여하는 연구자로 성장하고자 합니다.',
+    '학부 과정을 통해 다진 생물정보학 및 식물병리학 기초 역량을 바탕으로 대학원에 진학하여, 식물병원체 유전체 해독과 데이터 기반 병해 관리 체계 구축에 기여하는 연구자로 성장하고자 합니다.',
 };
 
 /* ----------------------------------------------------------------------------
