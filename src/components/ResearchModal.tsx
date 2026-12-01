@@ -5,10 +5,11 @@ import { AcademicRichText } from './AcademicText';
 
 interface ResearchModalProps {
   project: ResearchProject | null;
+  lang: 'ko' | 'en';
   onClose: () => void;
 }
 
-export const ResearchModal: React.FC<ResearchModalProps> = ({ project, onClose }) => {
+export const ResearchModal: React.FC<ResearchModalProps> = ({ project, lang, onClose }) => {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -33,7 +34,13 @@ export const ResearchModal: React.FC<ResearchModalProps> = ({ project, onClose }
 
   if (!project) return null;
 
+  const isKo = lang === 'ko';
   const hasLinks = Boolean(project.links && project.links.length > 0);
+  const titleText = isKo ? project.title : project.titleEn;
+  const statusText = isKo ? project.status : project.statusEn;
+  const objectiveText = isKo ? project.objective : project.objectiveEn;
+  const targetText = isKo ? project.target : project.targetEn;
+  const methodsText = isKo ? project.methods : project.methodsEn;
 
   return (
     <div
@@ -51,13 +58,13 @@ export const ResearchModal: React.FC<ResearchModalProps> = ({ project, onClose }
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E5E7EB] dark:border-[#2E2E30]">
           <div className="space-y-1.5">
             <span className="inline-block px-2 py-0.5 text-[11px] font-medium bg-[#B509AC] dark:bg-[#2698BA] text-white rounded-sm">
-              {project.status}
+              {statusText}
             </span>
             <h3
               id="research-modal-title"
               className="text-lg sm:text-xl font-semibold text-[#111827] dark:text-[#E5E7EB] leading-snug"
             >
-              <AcademicRichText text={project.title} />
+              <AcademicRichText text={titleText} />
             </h3>
           </div>
 
@@ -65,7 +72,7 @@ export const ResearchModal: React.FC<ResearchModalProps> = ({ project, onClose }
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            aria-label="팝업 닫기"
+            aria-label={isKo ? '팝업 닫기' : 'Close dialog'}
             className="inline-flex items-center justify-center w-8 h-8 rounded-sm text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#B509AC] dark:hover:text-[#2698BA] transition-colors duration-150 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B509AC] dark:focus-visible:ring-[#2698BA]"
           >
             <X className="w-4 h-4" />
@@ -75,33 +82,43 @@ export const ResearchModal: React.FC<ResearchModalProps> = ({ project, onClose }
         {/* Structured Details (본인 기여도 항목 제외) */}
         <dl className="mt-5 space-y-4 text-sm">
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-1 sm:gap-4">
-            <dt className="font-medium text-[#B509AC] dark:text-[#2698BA]">연구 목적</dt>
+            <dt className="font-medium text-[#B509AC] dark:text-[#2698BA]">
+              {isKo ? '연구 목적' : 'Objective'}
+            </dt>
             <dd className="sm:col-span-3 text-[#111827] dark:text-[#E5E7EB] leading-relaxed">
-              <AcademicRichText text={project.objective} />
+              <AcademicRichText text={objectiveText} />
             </dd>
           </div>
 
           <div className="pt-3.5 border-t border-[#E5E7EB] dark:border-[#2E2E30] grid grid-cols-1 sm:grid-cols-4 gap-1 sm:gap-4">
-            <dt className="font-medium text-[#B509AC] dark:text-[#2698BA]">연구 대상</dt>
+            <dt className="font-medium text-[#B509AC] dark:text-[#2698BA]">
+              {isKo ? '연구 대상' : 'Target'}
+            </dt>
             <dd className="sm:col-span-3 text-[#111827] dark:text-[#E5E7EB] leading-relaxed">
-              <AcademicRichText text={project.target} />
+              <AcademicRichText text={targetText} />
             </dd>
           </div>
 
           <div className="pt-3.5 border-t border-[#E5E7EB] dark:border-[#2E2E30] grid grid-cols-1 sm:grid-cols-4 gap-1 sm:gap-4">
-            <dt className="font-medium text-[#B509AC] dark:text-[#2698BA]">주요 분석 방법</dt>
+            <dt className="font-medium text-[#B509AC] dark:text-[#2698BA]">
+              {isKo ? '주요 분석 방법' : 'Methods'}
+            </dt>
             <dd className="sm:col-span-3 text-[#111827] dark:text-[#E5E7EB] leading-relaxed">
-              <AcademicRichText text={project.methods} />
+              <AcademicRichText text={methodsText} />
             </dd>
           </div>
 
           <div className="pt-3.5 border-t border-[#E5E7EB] dark:border-[#2E2E30] grid grid-cols-1 sm:grid-cols-4 gap-1 sm:gap-4">
-            <dt className="font-medium text-[#B509AC] dark:text-[#2698BA]">진행 상태</dt>
-            <dd className="sm:col-span-3 text-[#111827] dark:text-[#E5E7EB]">{project.status}</dd>
+            <dt className="font-medium text-[#B509AC] dark:text-[#2698BA]">
+              {isKo ? '진행 상태' : 'Status'}
+            </dt>
+            <dd className="sm:col-span-3 text-[#111827] dark:text-[#E5E7EB]">{statusText}</dd>
           </div>
 
           <div className="pt-3.5 border-t border-[#E5E7EB] dark:border-[#2E2E30] grid grid-cols-1 sm:grid-cols-4 gap-1 sm:gap-4">
-            <dt className="font-medium text-[#B509AC] dark:text-[#2698BA]">핵심 키워드</dt>
+            <dt className="font-medium text-[#B509AC] dark:text-[#2698BA]">
+              {isKo ? '핵심 키워드' : 'Keywords'}
+            </dt>
             <dd className="sm:col-span-3 flex flex-wrap gap-1.5">
               {project.keywords.map((kw, i) => (
                 <span
@@ -116,7 +133,9 @@ export const ResearchModal: React.FC<ResearchModalProps> = ({ project, onClose }
 
           {hasLinks && (
             <div className="pt-3.5 border-t border-[#E5E7EB] dark:border-[#2E2E30] grid grid-cols-1 sm:grid-cols-4 gap-1 sm:gap-4">
-              <dt className="font-medium text-[#B509AC] dark:text-[#2698BA]">관련 링크</dt>
+              <dt className="font-medium text-[#B509AC] dark:text-[#2698BA]">
+                {isKo ? '관련 링크' : 'Links'}
+              </dt>
               <dd className="sm:col-span-3 flex flex-wrap gap-2">
                 {project.links!.map((link, idx) => (
                   <a
@@ -126,7 +145,7 @@ export const ResearchModal: React.FC<ResearchModalProps> = ({ project, onClose }
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-medium text-[#111827] dark:text-[#E5E7EB] border border-[#E5E7EB] dark:border-[#343438] hover:bg-[#B509AC] hover:border-[#B509AC] hover:text-white dark:hover:bg-[#2698BA] dark:hover:border-[#2698BA] dark:hover:text-white rounded-sm transition-colors duration-150"
                   >
-                    <span>{link.label}</span>
+                    <span>{isKo ? link.label : (link.labelEn ?? link.label)}</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 ))}
@@ -142,7 +161,7 @@ export const ResearchModal: React.FC<ResearchModalProps> = ({ project, onClose }
             onClick={onClose}
             className="px-3.5 py-1.5 text-xs font-medium text-[#111827] dark:text-[#E5E7EB] border border-[#E5E7EB] dark:border-[#343438] hover:bg-[#B509AC] hover:border-[#B509AC] hover:text-white dark:hover:bg-[#2698BA] dark:hover:border-[#2698BA] dark:hover:text-white rounded-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B509AC] dark:focus-visible:ring-[#2698BA]"
           >
-            닫기
+            {isKo ? '닫기' : 'Close'}
           </button>
         </div>
       </div>

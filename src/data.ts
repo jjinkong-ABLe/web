@@ -19,6 +19,7 @@ export interface ProfileData {
   nameEn: string;
   nameKo: string;
   roleLabel: string;
+  roleLabelKo: string;
   departmentKo: string;
   departmentEn: string;
   universityKo: string;
@@ -27,6 +28,7 @@ export interface ProfileData {
   labNameEn: string;
   slogan: string;
   heroSummary: string;
+  heroSummaryEn: string;
   profileImageUrl: string;
   researchFields: {
     ko: string;
@@ -36,8 +38,10 @@ export interface ProfileData {
     titleKo: string;
     titleEn: string;
     description: string;
+    descriptionEn: string;
   }[];
   longTermGoal: string;
+  longTermGoalEn: string;
 }
 
 export interface ResearchProject {
@@ -47,19 +51,25 @@ export interface ResearchProject {
   iconType: 'population' | 'bacteria' | 'fungi' | 'pangenome';
   /** 프로젝트 제목 (학명은 *학명* 형태로 감싸면 자동 이탤릭 처리됩니다) */
   title: string;
+  titleEn: string;
   /** 진행 상태 (예: '진행 중', '완료') */
   status: string;
+  statusEn: string;
   /** 카드 앞면에 표시할 핵심 키워드 2~3개 */
   keywords: string[];
   /** [모달] 연구 목적 (미확정 시 '[추후 입력]' 유지) */
   objective: string;
+  objectiveEn: string;
   /** [모달] 연구 대상 (학명은 *학명* 형태로 입력) */
   target: string;
+  targetEn: string;
   /** [모달] 주요 분석 방법 (미확정 시 '[추후 입력]' 유지) */
   methods: string;
+  methodsEn: string;
   /** [모달] 관련 링크 (없으면 빈 배열 []로 두면 화면에 표시되지 않습니다) */
   links?: {
     label: string;
+    labelEn?: string;
     url: string;
   }[];
 }
@@ -85,7 +95,9 @@ export interface SkillCategory {
   id: string;
   categoryTitle: string;
   categorySubtitle: string;
+  categorySubtitleEn: string;
   items: string[];
+  itemsEn?: string[];
 }
 
 export interface AcademicActivity {
@@ -95,17 +107,21 @@ export interface AcademicActivity {
   category: '학회 포스터 발표' | '수상 및 자격증';
   /** 발표명 또는 수상/자격증명 */
   title: string;
+  titleEn?: string;
   /** 학회명 또는 수여 기관 */
   organization: string;
+  organizationEn?: string;
   /** 연도 및 월 (예: '2026.10') */
   date: string;
   /** 간단한 설명 (선택 사항) */
   description?: string;
+  descriptionEn?: string;
 }
 
 export interface ContactData {
   email: string;
   githubUrl: string;
+  linkedinUrl: string;
   universityUrl: string;
   labUrl: string;
   /** 아래 학술 프로필들은 URL을 입력하면 화면에 아이콘 버튼이 자동으로 표시됩니다 */
@@ -123,6 +139,7 @@ export const profileData: ProfileData = {
   nameEn: 'Jinyong Kim',
   nameKo: '김진용',
   roleLabel: 'Undergraduate Researcher',
+  roleLabelKo: '학부연구생',
   departmentKo: '국립순천대학교 농생명과학과',
   departmentEn: 'Department of Agricultural Life Sciences, Sunchon National University',
   universityKo: '국립순천대학교',
@@ -132,6 +149,8 @@ export const profileData: ProfileData = {
   slogan: 'Decoding Microbial Genomes for Plant Health',
   heroSummary:
     '유전체 데이터와 생물정보학을 활용하여 식물과 병원체의 상호작용을 이해하고, 지속 가능한 농업을 위한 연구를 수행합니다.',
+  heroSummaryEn:
+    'I investigate plant–pathogen interactions using genomic data and bioinformatics to support sustainable agriculture and plant health.',
   // 프로필 사진 경로: public 폴더에 사진을 넣은 뒤 '/profile.jpg' 처럼 경로를 입력하면
   // 임시 플레이스홀더 대신 실제 사진이 표시됩니다. (비워두면 깔끔한 기본 플레이스홀더 표시)
   profileImageUrl: '/assets/aistudio/_d_9ad532fd.jpg',
@@ -146,30 +165,42 @@ export const profileData: ProfileData = {
       titleKo: '식물병원균 비교유전체 분석',
       titleEn: 'Comparative Genomics of Plant Pathogens',
       description: '병원균 종 및 계통 간 유전체 구조 변이와 병원성 인자 레퍼토리를 비교 분석합니다.',
+      descriptionEn:
+        'Comparing genome structural variations and pathogenicity factor repertoires across pathogen species and lineages.',
     },
     {
       titleKo: '집단유전체 및 범유전체 분석',
       titleEn: 'Population Genomics & Pan-genome Analysis',
       description: '집단 수준에서의 유전적 다양성과 핵심·부속 유전체(Core & Accessory Genome) 구성을 탐색합니다.',
+      descriptionEn:
+        'Exploring genetic diversity at the population level and characterizing core and accessory genome architectures.',
     },
     {
       titleKo: '식물-병원체 상호작용',
       titleEn: 'Plant–Pathogen Interactions',
       description: '숙주 식물과 병원체 간의 분자적 상호작용 및 병원성 발현 기작을 오믹스 관점에서 이해합니다.',
+      descriptionEn:
+        'Understanding molecular interactions and virulence mechanisms between host plants and pathogens from an omics perspective.',
     },
     {
       titleKo: '농업 오믹스 데이터베이스 구축',
       titleEn: 'Agricultural Omics Database Construction',
       description: '농생명 유전체·전사체 데이터를 체계적으로 통합하고 재현 가능하게 탐색할 수 있는 기반을 연구합니다.',
+      descriptionEn:
+        'Developing structured and reproducible frameworks to integrate and explore agricultural genomic and transcriptomic datasets.',
     },
     {
       titleKo: 'AI 기반 식물병 진단 및 예측',
       titleEn: 'AI-driven Plant Disease Diagnosis & Prediction',
       description: '인공지능과 지식 그래프를 접목해 식물병 감별 진단 및 발생 예측 정확도를 높이는 방법을 탐구합니다.',
+      descriptionEn:
+        'Integrating artificial intelligence and knowledge graphs to improve differential diagnosis and outbreak prediction of plant diseases.',
     },
   ],
   longTermGoal:
     '학부 과정을 통해 다진 생물정보학 및 식물병리학 기초 역량을 바탕으로 대학원에 진학하여, 식물병원체 유전체 해독과 데이터 기반 병해 관리 체계 구축에 기여하는 연구자로 성장하고자 합니다.',
+  longTermGoalEn:
+    'Building on my undergraduate foundation in bioinformatics and plant pathology, I aim to pursue graduate studies to decode plant pathogen genomes and contribute to data-driven plant disease management systems.',
 };
 
 /* ----------------------------------------------------------------------------
@@ -183,44 +214,64 @@ export const researchProjects: ResearchProject[] = [
     id: 'magnaporthe-population',
     iconType: 'population',
     title: '벼 도열병균(*Magnaporthe oryzae*) 집단유전체 분석',
+    titleEn: 'Population Genomics of the Rice Blast Fungus (*Magnaporthe oryzae*)',
     status: '진행 중',
+    statusEn: 'Ongoing',
     keywords: ['Population Genomics', 'SNP & Variant Analysis', '*Magnaporthe oryzae*'],
     objective: '[추후 입력]',
+    objectiveEn: '[To be updated]',
     target: '벼 도열병균 (*Magnaporthe oryzae*)',
+    targetEn: 'Rice blast fungus (*Magnaporthe oryzae*)',
     methods: '[추후 입력]',
+    methodsEn: '[To be updated]',
     links: [],
   },
   {
     id: 'dickeya-comparative',
     iconType: 'bacteria',
     title: '식물병원세균 *Dickeya*속 비교유전체 분석',
+    titleEn: 'Comparative Genomics of Plant-Pathogenic *Dickeya* Species',
     status: '진행 중',
+    statusEn: 'Ongoing',
     keywords: ['Comparative Genomics', 'Plant Bacteriology', '*Dickeya* spp.'],
     objective: '[추후 입력]',
+    objectiveEn: '[To be updated]',
     target: '식물병원세균 *Dickeya*속 (*Dickeya* spp.)',
+    targetEn: 'Plant-pathogenic bacteria (*Dickeya* spp.)',
     methods: '[추후 입력]',
+    methodsEn: '[To be updated]',
     links: [],
   },
   {
     id: 'talaromyces-phylogenomics',
     iconType: 'fungi',
     title: '*Talaromyces purpureogenus* 유전체 및 계통유전체 분석',
+    titleEn: 'Genome and Phylogenomic Analysis of *Talaromyces purpureogenus*',
     status: '진행 중',
+    statusEn: 'Ongoing',
     keywords: ['Genome Assembly', 'Phylogenomics', '*Talaromyces purpureogenus*'],
     objective: '[추후 입력]',
+    objectiveEn: '[To be updated]',
     target: '*Talaromyces purpureogenus*',
+    targetEn: '*Talaromyces purpureogenus*',
     methods: '[추후 입력]',
+    methodsEn: '[To be updated]',
     links: [],
   },
   {
     id: 'lentinula-pangenome',
     iconType: 'pangenome',
     title: '표고버섯(*Lentinula edodes*) 범유전체 및 유전변이 분석',
+    titleEn: 'Pan-genome and Genetic Variation Analysis of Shiitake (*Lentinula edodes*)',
     status: '진행 중',
+    statusEn: 'Ongoing',
     keywords: ['Pan-genome Analysis', 'Genetic Variation', '*Lentinula edodes*'],
     objective: '[추후 입력]',
+    objectiveEn: '[To be updated]',
     target: '표고버섯 (*Lentinula edodes*)',
+    targetEn: 'Shiitake mushroom (*Lentinula edodes*)',
     methods: '[추후 입력]',
+    methodsEn: '[To be updated]',
     links: [],
   },
 ];
@@ -287,12 +338,14 @@ export const skillCategories: SkillCategory[] = [
     id: 'computing',
     categoryTitle: 'Computing & Programming',
     categorySubtitle: '프로그래밍 및 분석 환경',
+    categorySubtitleEn: 'Programming & Analysis Environment',
     items: ['Linux / Bash', 'Python', 'R'],
   },
   {
     id: 'genomics',
     categoryTitle: 'Genomics & Bioinformatics',
     categorySubtitle: '유전체 및 생물정보학 분석',
+    categorySubtitleEn: 'Genomics & Bioinformatics Analysis',
     items: [
       'Genome Assembly',
       'Genome Annotation',
@@ -306,7 +359,9 @@ export const skillCategories: SkillCategory[] = [
     id: 'ai-data',
     categoryTitle: 'AI & Data Science',
     categorySubtitle: '인공지능 및 데이터 응용',
+    categorySubtitleEn: 'AI & Data Applications',
     items: ['AI 및 데이터 분석'],
+    itemsEn: ['AI & Data Analysis'],
   },
 ];
 
@@ -336,11 +391,12 @@ export const academicActivities: AcademicActivity[] = [];
 export const contactData: ContactData = {
   email: 'rlawlsdyd354@naver.com',
   githubUrl: 'https://github.com/jjinkong-ABLe',
-  universityUrl: 'https://www.scnu.ac.kr',
+  linkedinUrl: 'https://www.linkedin.com/in/%EC%B0%90%EC%BD%A9-undefined-248055445/',
+  universityUrl: 'https://www.scnu.ac.kr/agroscience/main.do',
   labUrl: 'https://www.scnu-able.net/home',
   externalProfiles: {
     googleScholarUrl: '', // 예: 'https://scholar.google.com/citations?user=...'
-    orcidUrl: '',         // 예: 'https://orcid.org/0000-0000-0000-0000'
+    orcidUrl: 'https://orcid.org/0009-0008-9327-8509',
     researchGateUrl: '',  // 예: 'https://www.researchgate.net/profile/...'
   },
 };

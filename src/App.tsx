@@ -12,6 +12,7 @@ import {
   Github,
   GraduationCap,
   Layers,
+  Linkedin,
   Mail,
   Microscope,
   Sprout,
@@ -21,7 +22,7 @@ import {
   academicActivities,
   contactData,
   profileData,
-  publications,
+  publications as initialPublications,
   Publication,
   researchProjects,
   ResearchProject,
@@ -50,6 +51,7 @@ const getProjectIcon = (iconType: ResearchProject['iconType']) => {
 const getJournalAbbreviation = (journal: string): string => {
   const map: Record<string, string> = {
     'The Plant Pathology Journal': 'PPJ',
+    'Plant Pathology Journal': 'PPJ',
     'Scientific Reports': 'Sci Rep',
     Mycobiology: 'Mycobiology',
   };
@@ -58,9 +60,15 @@ const getJournalAbbreviation = (journal: string): string => {
 
 export default function App() {
   const [selectedProject, setSelectedProject] = useState<ResearchProject | null>(null);
+  const [publicationList, setPublicationList] = useState<Publication[]>(initialPublications);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [imageLoadError, setImageLoadError] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('about');
+  const [lang, setLang] = useState<'ko' | 'en'>(() => {
+    if (typeof window === 'undefined') return 'ko';
+    const saved = window.localStorage.getItem('lang');
+    return saved === 'en' ? 'en' : 'ko';
+  });
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     const saved = window.localStorage.getItem('theme');
@@ -69,6 +77,7 @@ export default function App() {
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
 
+  const isKo = lang === 'ko';
   const hasActivities = academicActivities.length > 0;
 
   // 다크 모드 클래스 동기화
@@ -82,6 +91,12 @@ export default function App() {
       window.localStorage.setItem('theme', 'light');
     }
   }, [isDark]);
+
+  // 언어 속성 및 로컬 스토리지 동기화
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    window.localStorage.setItem('lang', lang);
+  }, [lang]);
 
   // 현재 보고 있는 섹션 감지 (상단 메뉴 활성화)
   useEffect(() => {
@@ -124,9 +139,32 @@ export default function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [hasActivities]);
 
+  // 연구실 홈페이지(SCNU-ABLe) 기준 신규 논문 및 DOI 자동 동기화
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/publications')
+      .then((res) => {
+        if (!res.ok) return null;
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) return null;
+        return res.json();
+      })
+      .then((data) => {
+        if (!cancelled && data && Array.isArray(data.publications) && data.publications.length > 0) {
+          setPublicationList(data.publications);
+        }
+      })
+      .catch(() => {
+        // 정적 호스팅 환경 등 백엔드가 없는 경우 src/data.ts 목록을 그대로 사용
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // 논문 연도별 그룹화 및 최신순 정렬
   const publicationsByYear = useMemo(() => {
-    const sorted = [...publications].sort((a, b) => b.year - a.year);
+    const sorted = [...publicationList].sort((a, b) => b.year - a.year);
     const groups: { year: number; items: Publication[] }[] = [];
 
     for (const pub of sorted) {
@@ -138,7 +176,7 @@ export default function App() {
       }
     }
     return groups;
-  }, []);
+  }, [publicationList]);
 
   // 외부 학술 프로필(URL이 입력된 항목만 표시)
   const activeExternalProfiles = useMemo(() => {
@@ -199,6 +237,8 @@ export default function App() {
         activeSection={activeSection}
         isDark={isDark}
         onToggleTheme={() => setIsDark((prev) => !prev)}
+        lang={lang}
+        onToggleLang={() => setLang((prev) => (prev === 'ko' ? 'en' : 'ko'))}
       />
 
       <main className="flex-1 w-full max-w-[860px] mx-auto px-5 sm:px-8 pt-10 pb-16 sm:pt-14 sm:pb-20 space-y-16">
@@ -213,9 +253,11 @@ export default function App() {
                 <span className="font-bold">Jinyong</span>{' '}
                 <span className="font-light">Kim</span>
               </h1>
-              <span className="text-base sm:text-lg font-light text-[#6B7280] dark:text-[#9CA3AF]">
-                {profileData.nameKo}
-              </span>
+              {isKo && (
+                <span className="text-base sm:text-lg font-light text-[#6B7280] dark:text-[#9CA3AF]">
+                  {profileData.nameKo}
+                </span>
+              )}
             </div>
 
             <p className="text-sm sm:text-[15px] text-[#4B5563] dark:text-[#9CA3AF]">
@@ -225,7 +267,7 @@ export default function App() {
                 rel="noopener noreferrer"
                 className="text-[#B509AC] dark:text-[#2698BA] hover:underline underline-offset-4"
               >
-                {profileData.departmentKo}
+                {isKo ? profileData.departmentKo : profileData.departmentEn}
               </a>
               <span className="mx-2" aria-hidden="true">
                 ·
@@ -256,7 +298,7 @@ export default function App() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-start">
             {/* Left on Desktop / Bottom on Mobile: Bio & Research Interests */}
             <div className="order-2 md:order-1 md:col-span-8 space-y-6 text-[15px] text-[#111827] dark:text-[#E5E7EB] leading-relaxed">
-              <p>{profileData.heroSummary}</p>
+              <p>{isKo ? profileData.heroSummary : profileData.heroSummaryEn}</p>
 
               {/* Research Fields */}
               <div className="space-y-1.5">
@@ -274,12 +316,16 @@ export default function App() {
                           ·
                         </span>
                       )}
-                      <span>
-                        {field.ko}{' '}
-                        <span className="text-[#6B7280] dark:text-[#9CA3AF] text-xs sm:text-sm">
-                          ({field.en})
+                      {isKo ? (
+                        <span>
+                          {field.ko}{' '}
+                          <span className="text-[#6B7280] dark:text-[#9CA3AF] text-xs sm:text-sm">
+                            ({field.en})
+                          </span>
                         </span>
-                      </span>
+                      ) : (
+                        <span>{field.en}</span>
+                      )}
                     </React.Fragment>
                   ))}
                 </p>
@@ -293,14 +339,22 @@ export default function App() {
                 <ul className="space-y-2.5 text-sm sm:text-[15px]">
                   {profileData.researchInterests.map((interest) => (
                     <li key={interest.titleEn} className="leading-relaxed">
-                      <span className="font-semibold text-[#111827] dark:text-[#E5E7EB]">
-                        {interest.titleKo}
-                      </span>{' '}
-                      <span className="text-xs text-[#B509AC] dark:text-[#2698BA]">
-                        ({interest.titleEn})
-                      </span>
+                      {isKo ? (
+                        <>
+                          <span className="font-semibold text-[#111827] dark:text-[#E5E7EB]">
+                            {interest.titleKo}
+                          </span>{' '}
+                          <span className="text-xs text-[#B509AC] dark:text-[#2698BA]">
+                            ({interest.titleEn})
+                          </span>
+                        </>
+                      ) : (
+                        <span className="font-semibold text-[#111827] dark:text-[#E5E7EB]">
+                          {interest.titleEn}
+                        </span>
+                      )}
                       <span className="block text-sm text-[#4B5563] dark:text-[#9CA3AF] mt-0.5">
-                        {interest.description}
+                        {isKo ? interest.description : interest.descriptionEn}
                       </span>
                     </li>
                   ))}
@@ -313,7 +367,7 @@ export default function App() {
                   Research Goal
                 </h2>
                 <p className="text-sm sm:text-[15px] text-[#111827] dark:text-[#E5E7EB] leading-relaxed">
-                  {profileData.longTermGoal}
+                  {isKo ? profileData.longTermGoal : profileData.longTermGoalEn}
                 </p>
               </div>
             </div>
@@ -328,7 +382,11 @@ export default function App() {
                 {showProfileImage ? (
                   <img
                     src={profileData.profileImageUrl}
-                    alt={`${profileData.nameEn} 프로필 사진`}
+                    alt={
+                      isKo
+                        ? `${profileData.nameEn} 프로필 사진`
+                        : `${profileData.nameEn} profile photo`
+                    }
                     referrerPolicy="no-referrer"
                     onError={() => setImageLoadError(true)}
                     className="w-full h-full object-cover object-top"
@@ -346,7 +404,7 @@ export default function App() {
                         {profileData.nameEn}
                       </p>
                       <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
-                        프로필 사진 영역 (추후 교체)
+                        {isKo ? '프로필 사진 영역' : 'Profile photo'}
                       </p>
                     </div>
                   </div>
@@ -355,11 +413,11 @@ export default function App() {
 
               <address className="not-italic font-mono-academic text-[11.5px] text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed space-y-0.5">
                 <p className="text-[#111827] dark:text-[#E5E7EB] font-medium">
-                  {profileData.roleLabel}
+                  {isKo ? profileData.roleLabelKo : profileData.roleLabel}
                 </p>
                 <p>{profileData.departmentEn}</p>
                 <p>
-                  {profileData.labNameKo} (
+                  {isKo ? profileData.labNameKo : 'Agricultural Bioinformatics Lab'} (
                   <a
                     href={contactData.labUrl}
                     target="_blank"
@@ -460,7 +518,9 @@ export default function App() {
               Research
             </h2>
             <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF]">
-              카드를 클릭하면 연구 목적, 대상 및 상세 내용을 확인할 수 있습니다.
+              {isKo
+                ? '카드를 클릭하면 연구 목적, 대상 및 상세 내용을 확인할 수 있습니다.'
+                : 'Click a card to view the research objective, target organism, and analysis methods.'}
             </p>
           </div>
 
@@ -476,7 +536,7 @@ export default function App() {
                   <div className="flex items-center justify-between gap-3">
                     <span className="inline-flex items-center gap-1.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                       {getProjectIcon(project.iconType)}
-                      <span>{project.status}</span>
+                      <span>{isKo ? project.status : project.statusEn}</span>
                     </span>
                     <ArrowRight
                       className="w-3.5 h-3.5 text-[#6B7280] dark:text-[#9CA3AF] group-hover:text-[#B509AC] dark:group-hover:text-[#2698BA] transition-colors duration-150"
@@ -485,7 +545,7 @@ export default function App() {
                   </div>
 
                   <h3 className="text-[15px] sm:text-base font-semibold text-[#111827] dark:text-[#E5E7EB] group-hover:text-[#B509AC] dark:group-hover:text-[#2698BA] transition-colors duration-150 leading-snug">
-                    <AcademicRichText text={project.title} />
+                    <AcademicRichText text={isKo ? project.title : project.titleEn} />
                   </h3>
                 </div>
 
@@ -513,32 +573,35 @@ export default function App() {
           </h2>
 
           <div className="space-y-6 border-t border-[#E5E7EB] dark:border-[#2E2E30] pt-5">
-            {skillCategories.map((cat) => (
-              <div
-                key={cat.id}
-                className="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-baseline"
-              >
-                <div className="sm:col-span-4">
-                  <h3 className="text-sm font-semibold text-[#111827] dark:text-[#E5E7EB]">
-                    {cat.categoryTitle}
-                  </h3>
-                  <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                    {cat.categorySubtitle}
-                  </p>
-                </div>
+            {skillCategories.map((cat) => {
+              const items = isKo ? cat.items : (cat.itemsEn ?? cat.items);
+              return (
+                <div
+                  key={cat.id}
+                  className="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-baseline"
+                >
+                  <div className="sm:col-span-4">
+                    <h3 className="text-sm font-semibold text-[#111827] dark:text-[#E5E7EB]">
+                      {cat.categoryTitle}
+                    </h3>
+                    <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                      {isKo ? cat.categorySubtitle : cat.categorySubtitleEn}
+                    </p>
+                  </div>
 
-                <div className="sm:col-span-8 flex flex-wrap gap-2">
-                  {cat.items.map((skill) => (
-                    <span
-                      key={skill}
-                      className="inline-block px-2.5 py-1 text-xs sm:text-[13px] text-[#111827] dark:text-[#E5E7EB] border border-[#E5E7EB] dark:border-[#2E2E30] rounded-sm"
-                    >
-                      {skill}
-                    </span>
-                  ))}
+                  <div className="sm:col-span-8 flex flex-wrap gap-2">
+                    {items.map((skill) => (
+                      <span
+                        key={skill}
+                        className="inline-block px-2.5 py-1 text-xs sm:text-[13px] text-[#111827] dark:text-[#E5E7EB] border border-[#E5E7EB] dark:border-[#2E2E30] rounded-sm"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 
@@ -556,6 +619,12 @@ export default function App() {
                 const items = academicActivities.filter((a) => a.category === categoryName);
                 if (items.length === 0) return null;
 
+                const categoryLabel = isKo
+                  ? categoryName
+                  : categoryName === '학회 포스터 발표'
+                  ? 'Conference Presentations'
+                  : 'Awards & Certifications';
+
                 return (
                   <div key={categoryName} className="space-y-3">
                     <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B509AC] dark:text-[#2698BA]">
@@ -564,29 +633,39 @@ export default function App() {
                       ) : (
                         <Award className="w-4 h-4" aria-hidden="true" />
                       )}
-                      <span>{categoryName}</span>
+                      <span>{categoryLabel}</span>
                     </h3>
 
                     <ul className="space-y-3">
-                      {items.map((item) => (
-                        <li
-                          key={item.id}
-                          className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 text-sm"
-                        >
-                          <div>
-                            <p className="font-medium text-[#111827] dark:text-[#E5E7EB]">
-                              <AcademicRichText text={item.title} />
-                            </p>
-                            <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                              {item.organization}
-                              {item.description ? ` · ${item.description}` : ''}
-                            </p>
-                          </div>
-                          <span className="font-mono-academic text-xs text-[#6B7280] dark:text-[#9CA3AF] tabular-nums shrink-0">
-                            {item.date}
-                          </span>
-                        </li>
-                      ))}
+                      {items.map((item) => {
+                        const titleText = isKo ? item.title : (item.titleEn ?? item.title);
+                        const orgText = isKo
+                          ? item.organization
+                          : (item.organizationEn ?? item.organization);
+                        const descText = isKo
+                          ? item.description
+                          : (item.descriptionEn ?? item.description);
+
+                        return (
+                          <li
+                            key={item.id}
+                            className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 text-sm"
+                          >
+                            <div>
+                              <p className="font-medium text-[#111827] dark:text-[#E5E7EB]">
+                                <AcademicRichText text={titleText} />
+                              </p>
+                              <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                                {orgText}
+                                {descText ? ` · ${descText}` : ''}
+                              </p>
+                            </div>
+                            <span className="font-mono-academic text-xs text-[#6B7280] dark:text-[#9CA3AF] tabular-nums shrink-0">
+                              {item.date}
+                            </span>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
                 );
@@ -628,12 +707,12 @@ export default function App() {
                 {copiedEmail ? (
                   <>
                     <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>복사됨</span>
+                    <span>{isKo ? '복사됨' : 'Copied'}</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>복사</span>
+                    <span>{isKo ? '복사' : 'Copy'}</span>
                   </>
                 )}
               </button>
@@ -657,6 +736,28 @@ export default function App() {
               </a>
             </div>
 
+            {/* LinkedIn */}
+            {contactData.linkedinUrl.trim() && (
+              <div className="flex items-center gap-3">
+                <Linkedin
+                  className="w-4 h-4 text-[#B509AC] dark:text-[#2698BA] shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="text-[#6B7280] dark:text-[#9CA3AF] w-20 shrink-0">LinkedIn</span>
+                <a
+                  href={contactData.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[#B509AC] dark:text-[#2698BA] hover:underline underline-offset-4 truncate"
+                >
+                  <span className="truncate">
+                    {isKo ? 'Jinyong Kim · LinkedIn 프로필' : 'Jinyong Kim · LinkedIn Profile'}
+                  </span>
+                  <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
+            )}
+
             {/* Lab (SCNU-ABLe) */}
             <div className="flex items-center gap-3">
               <FlaskConical
@@ -670,7 +771,11 @@ export default function App() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-[#B509AC] dark:text-[#2698BA] hover:underline underline-offset-4"
               >
-                <span>{profileData.labNameKo} (SCNU-ABLe)</span>
+                <span>
+                  {isKo
+                    ? `${profileData.labNameKo} (SCNU-ABLe)`
+                    : 'Agricultural Bioinformatics Lab (SCNU-ABLe)'}
+                </span>
                 <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
               </a>
             </div>
@@ -688,7 +793,7 @@ export default function App() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-[#B509AC] dark:text-[#2698BA] hover:underline underline-offset-4"
               >
-                <span>{profileData.departmentKo}</span>
+                <span>{isKo ? profileData.departmentKo : profileData.departmentEn}</span>
                 <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
               </a>
             </div>
@@ -728,7 +833,11 @@ export default function App() {
       </footer>
 
       {/* Research Project Detail Modal */}
-      <ResearchModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+      <ResearchModal
+        project={selectedProject}
+        lang={lang}
+        onClose={() => setSelectedProject(null)}
+      />
     </div>
   );
 }
