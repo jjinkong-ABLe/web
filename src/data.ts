@@ -337,7 +337,7 @@ export const contactData: ContactData = {
   email: 'rlawlsdyd354@naver.com',
   githubUrl: 'https://github.com/jjinkong-ABLe',
   universityUrl: 'https://www.scnu.ac.kr',
-  labUrl: 'https://able.scnu.ac.kr', // 실제 연구실 홈페이지 URL이 다르면 수정하세요.
+  labUrl: 'https://www.scnu-able.net/home',
   externalProfiles: {
     googleScholarUrl: '', // 예: 'https://scholar.google.com/citations?user=...'
     orcidUrl: '',         // 예: 'https://orcid.org/0000-0000-0000-0000'
